@@ -5,10 +5,11 @@ export type FileItem = {
   id: number;
   name: string;
   type: "file" | "folder";
-  mime?: string; // <- baru: simpan MIME bila ada
+  mime?: string; // simpan MIME bila ada
   size?: string;
   modified: string;
   parentId: number | null; // null = root
+  isStarred?: boolean; // ⭐ status favorit
 };
 
 type FileState = {
@@ -20,23 +21,10 @@ type FileState = {
   setCurrentFolder: (id: number | null) => void;
   renameFile: (id: number, newName: string) => void;
   moveFile: (id: number, newParentId: number) => void;
+  toggleStarred: (id: number) => void; // ⭐ toggle favorit
 };
 
 export const useFileStore = create<FileState>((set) => ({
-  moveFile: (id: number, newParentId: number) =>
-    set((state) => ({
-      files: state.files.map((f) =>
-        f.id === id ? { ...f, parentId: newParentId } : f
-      ),
-    })),
-
-  renameFile: (id: number, newName: string) =>
-    set((state) => ({
-      files: state.files.map((f) =>
-        f.id === id ? { ...f, name: newName } : f
-      ),
-    })),
-
   files: [
     {
       id: 1,
@@ -44,6 +32,7 @@ export const useFileStore = create<FileState>((set) => ({
       type: "folder",
       modified: "2025-10-01",
       parentId: null,
+      isStarred: false,
     },
     {
       id: 2,
@@ -51,6 +40,7 @@ export const useFileStore = create<FileState>((set) => ({
       type: "folder",
       modified: "2025-09-25",
       parentId: null,
+      isStarred: false,
     },
     {
       id: 3,
@@ -60,6 +50,7 @@ export const useFileStore = create<FileState>((set) => ({
       size: "85 KB",
       modified: "2025-09-28",
       parentId: 1,
+      isStarred: true,
     },
     {
       id: 4,
@@ -69,12 +60,22 @@ export const useFileStore = create<FileState>((set) => ({
       size: "1.2 MB",
       modified: "2025-09-20",
       parentId: 2,
+      isStarred: false,
     },
   ],
+
   currentFolder: null,
-  addFile: (file) => set((state) => ({ files: [...state.files, file] })),
+
+  addFile: (file) =>
+    set((state) => ({
+      files: [...state.files, { ...file, isStarred: false }],
+    })),
+
   removeFile: (id) =>
-    set((state) => ({ files: state.files.filter((f) => f.id !== id) })),
+    set((state) => ({
+      files: state.files.filter((f) => f.id !== id),
+    })),
+
   createFolder: (name, parentId) =>
     set((state) => ({
       files: [
@@ -85,8 +86,31 @@ export const useFileStore = create<FileState>((set) => ({
           type: "folder",
           modified: new Date().toISOString().split("T")[0],
           parentId,
+          isStarred: false,
         },
       ],
     })),
+
   setCurrentFolder: (id) => set(() => ({ currentFolder: id })),
+
+  renameFile: (id, newName) =>
+    set((state) => ({
+      files: state.files.map((f) =>
+        f.id === id ? { ...f, name: newName } : f
+      ),
+    })),
+
+  moveFile: (id, newParentId) =>
+    set((state) => ({
+      files: state.files.map((f) =>
+        f.id === id ? { ...f, parentId: newParentId } : f
+      ),
+    })),
+
+  toggleStarred: (id) =>
+    set((state) => ({
+      files: state.files.map((f) =>
+        f.id === id ? { ...f, isStarred: !f.isStarred } : f
+      ),
+    })),
 }));

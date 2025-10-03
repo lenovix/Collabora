@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { Home, Folder, LogIn } from "lucide-react";
+import { Home, Folder, Star, Trash2, User, LogIn } from "lucide-react";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -12,6 +12,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       label: "Document Explorer",
       icon: <Folder size={18} />,
     },
+    { href: "/favorites", label: "Favorites", icon: <Star size={18} /> }, // ⭐ Favorites
+    { href: "/trash", label: "Trash", icon: <Trash2 size={18} /> }, // 🗑️ Trash
+    { href: "/profile", label: "Profile", icon: <User size={18} /> }, // 👤 Profile
     { href: "/login", label: "Login", icon: <LogIn size={18} /> },
   ];
 

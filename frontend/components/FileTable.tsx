@@ -15,19 +15,21 @@ export default function FileTable() {
     setCurrentFolder,
     moveFile,
   } = useFileStore();
-
-  const [selectedFiles, setSelectedFiles] = useState<number[]>([]);
+  const [selectedFile, setSelectedFile] = useState<FileItem | null>(null);
   const [renameTarget, setRenameTarget] = useState<FileItem | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<FileItem | null>(null);
+
   const [contextMenu, setContextMenu] = useState<{
     x: number;
     y: number;
     file: FileItem | null;
   }>({ x: 0, y: 0, file: null });
+
   const [dragOverId, setDragOverId] = useState<number | null>(null);
-  const [lastSelectedIndex, setLastSelectedIndex] = useState<number | null>(
-    null
-  );
+
+  const currentFolderName = currentFolder
+    ? files.find((f) => f.id === currentFolder)?.name
+    : "Root";
 
   const currentFiles = files.filter((f) => f.parentId === currentFolder);
 
@@ -38,7 +40,7 @@ export default function FileTable() {
 
   const handleDragOver = (e: React.DragEvent, file: FileItem) => {
     if (file.type === "folder") {
-      e.preventDefault();
+      e.preventDefault(); // allow drop
       setDragOverId(file.id);
     }
   };
@@ -57,42 +59,6 @@ export default function FileTable() {
     setDragOverId(null);
   };
 
-  // ---- Selection Handlers ----
-  const handleClick = (e: React.MouseEvent, file: FileItem, index: number) => {
-    if (e.ctrlKey || e.metaKey) {
-      // Toggle selection
-      setSelectedFiles((prev) =>
-        prev.includes(file.id)
-          ? prev.filter((id) => id !== file.id)
-          : [...prev, file.id]
-      );
-    } else if (e.shiftKey && lastSelectedIndex !== null) {
-      // Range selection
-      const start = Math.min(lastSelectedIndex, index);
-      const end = Math.max(lastSelectedIndex, index);
-      const range = currentFiles.slice(start, end + 1).map((f) => f.id);
-      setSelectedFiles((prev) => Array.from(new Set([...prev, ...range])));
-    } else {
-      // Single selection
-      setSelectedFiles([file.id]);
-      setLastSelectedIndex(index);
-    }
-  };
-
-  const handleDoubleClick = (file: FileItem) => {
-    if (file.type === "folder") {
-      setCurrentFolder(file.id);
-    } else {
-      // open file modal
-      setSelectedFiles([file.id]);
-    }
-  };
-
-  const selectedFileObj =
-    selectedFiles.length === 1
-      ? files.find((f) => f.id === selectedFiles[0]) || null
-      : null;
-
   return (
     <div className="relative">
       <Head>
@@ -110,12 +76,12 @@ export default function FileTable() {
             </tr>
           </thead>
           <tbody>
-            {currentFiles.map((file, idx) => (
+            {currentFiles.map((file) => (
               <tr
                 key={file.id}
-                className={`hover:bg-gray-50 transition cursor-pointer ${
+                className={`hover:bg-gray-50 transition ${
                   dragOverId === file.id ? "bg-blue-50" : ""
-                } ${selectedFiles.includes(file.id) ? "bg-blue-100" : ""}`}
+                }`}
                 draggable
                 onDragStart={(e) => handleDragStart(e, file)}
                 onDragOver={(e) => handleDragOver(e, file)}
@@ -125,10 +91,15 @@ export default function FileTable() {
                   e.preventDefault();
                   setContextMenu({ x: e.clientX, y: e.clientY, file });
                 }}
-                onClick={(e) => handleClick(e, file, idx)}
-                onDoubleClick={() => handleDoubleClick(file)}
               >
-                <td className="p-3 border-b flex items-center gap-2">
+                <td
+                  className="p-3 border-b flex items-center gap-2 cursor-pointer"
+                  onClick={() =>
+                    file.type === "folder"
+                      ? setCurrentFolder(file.id)
+                      : setSelectedFile(file)
+                  }
+                >
                   {file.type === "folder" ? "📁" : "📄"}
                   <span
                     className={
@@ -136,13 +107,45 @@ export default function FileTable() {
                         ? "text-blue-600 font-medium"
                         : "text-gray-800"
                     }
+                    onClick={() =>
+                      file.type === "folder"
+                        ? setCurrentFolder(file.id)
+                        : setSelectedFile(file)
+                    }
                   >
                     {file.name}
                   </span>
                 </td>
-                <td className="p-3 capitalize text-gray-800">{file.type}</td>
-                <td className="p-3 text-gray-800">{file.size || "-"}</td>
-                <td className="p-3 text-gray-800">{file.modified}</td>
+                <td
+                  className="p-3 capitalize text-gray-800"
+                  onClick={() =>
+                    file.type === "folder"
+                      ? setCurrentFolder(file.id)
+                      : setSelectedFile(file)
+                  }
+                >
+                  {file.type}
+                </td>
+                <td
+                  className="p-3  text-gray-800"
+                  onClick={() =>
+                    file.type === "folder"
+                      ? setCurrentFolder(file.id)
+                      : setSelectedFile(file)
+                  }
+                >
+                  {file.size || "-"}
+                </td>
+                <td
+                  className="p-3  text-gray-800"
+                  onClick={() =>
+                    file.type === "folder"
+                      ? setCurrentFolder(file.id)
+                      : setSelectedFile(file)
+                  }
+                >
+                  {file.modified}
+                </td>
               </tr>
             ))}
             {currentFiles.length === 0 && (
@@ -163,7 +166,7 @@ export default function FileTable() {
           y={contextMenu.y}
           file={contextMenu.file}
           onClose={() => setContextMenu({ ...contextMenu, file: null })}
-          onView={() => selectedFileObj && console.log("View", selectedFileObj)}
+          onView={() => setSelectedFile(contextMenu.file!)}
           onDownload={() => console.log("Download", contextMenu.file)}
           onRename={() => setRenameTarget(contextMenu.file!)}
           onDelete={() => setDeleteTarget(contextMenu.file!)}
@@ -171,11 +174,8 @@ export default function FileTable() {
       )}
 
       {/* Modals */}
-      {selectedFileObj && selectedFileObj.type !== "folder" && (
-        <FileModal
-          file={selectedFileObj}
-          onClose={() => setSelectedFiles([])}
-        />
+      {selectedFile && (
+        <FileModal file={selectedFile} onClose={() => setSelectedFile(null)} />
       )}
       {renameTarget && (
         <RenameModal

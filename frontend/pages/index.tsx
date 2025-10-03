@@ -57,16 +57,6 @@ export default function Dashboard() {
         ))}
       </div>
 
-      {/* Quick Actions */}
-      <div className="mb-8 flex gap-3">
-        <button className="bg-blue-600 text-white px-4 py-2 rounded-lg shadow hover:bg-blue-700 transition">
-          ⬆️ Upload File
-        </button>
-        <button className="bg-green-600 text-white px-4 py-2 rounded-lg shadow hover:bg-green-700 transition">
-          📁 New Folder
-        </button>
-      </div>
-
       {/* Recent Files */}
       <div className="bg-white shadow rounded-lg border">
         <h3 className="px-4 py-3 border-b font-semibold">Recent Files</h3>
