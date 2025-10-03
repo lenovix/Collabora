@@ -8,10 +8,16 @@ export default function Login() {
             <div className="bg-blue-600 text-white rounded-full w-12 h-12 flex items-center justify-center text-xl font-bold shadow">
               C
             </div>
+            <div className="bg-blue-600 text-white rounded-full w-12 h-12 flex items-center justify-center text-xl font-bold shadow">
+              B
+            </div>
           </div>
           <h1 className="text-2xl font-bold text-gray-800">Collabora</h1>
           <p className="text-gray-500 text-sm mt-1">
-            Kelola file dengan mudah, aman, dan cepat 🚀
+            Document Management System
+          </p>
+          <p className="text-gray-500 text-sm mt-1">
+            Kelola file dengan mudah, aman, dan cepat
           </p>
         </div>
 

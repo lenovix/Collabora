@@ -62,7 +62,7 @@ export default function FileTable() {
   return (
     <div className="relative">
       <Head>
-        <title>File Manager</title>
+        <title>Collabora :: File Manager</title>
       </Head>
 
       <div className="overflow-x-auto bg-white shadow rounded-lg border">

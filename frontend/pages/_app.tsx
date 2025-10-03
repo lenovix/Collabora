@@ -7,7 +7,7 @@ function MyApp({ Component, pageProps }: AppProps) {
     <>
       <Head>
         {/* Fallback title */}
-        <title>Collabora :: Document Explorer</title>
+        <title>Collabora :: Document Management System</title>
       </Head>
       <Component {...pageProps} />
     </>

@@ -14,14 +14,18 @@ export type FileItem = {
 
 type FileState = {
   files: FileItem[];
+  trashedFiles: FileItem[]; // <- baru untuk trash
   currentFolder: number | null;
   addFile: (file: FileItem) => void;
   removeFile: (id: number) => void;
+  moveToTrash: (id: number) => void; // <- pindahkan file ke trash
+  restoreFile: (id: number) => void; // <- restore dari trash
+  deletePermanently: (id: number) => void; // <- hapus permanen
   createFolder: (name: string, parentId: number | null) => void;
   setCurrentFolder: (id: number | null) => void;
   renameFile: (id: number, newName: string) => void;
   moveFile: (id: number, newParentId: number) => void;
-  toggleStarred: (id: number) => void; // ⭐ toggle favorit
+  toggleStarred: (id: number) => void;
 };
 
 export const useFileStore = create<FileState>((set) => ({
@@ -63,6 +67,38 @@ export const useFileStore = create<FileState>((set) => ({
       isStarred: false,
     },
   ],
+
+  trashedFiles: [
+  {
+    id: 101,
+    name: "OldDocument.docx",
+    type: "file",
+    mime: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    size: "45 KB",
+    modified: "2025-09-10",
+    parentId: null,
+    isStarred: false,
+  },
+  {
+    id: 102,
+    name: "OldPhotos",
+    type: "folder",
+    modified: "2025-08-20",
+    parentId: null,
+    isStarred: false,
+  },
+  {
+    id: 103,
+    name: "Presentation.pptx",
+    type: "file",
+    mime: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    size: "2.3 MB",
+    modified: "2025-07-30",
+    parentId: null,
+    isStarred: false,
+  },
+],
+
 
   currentFolder: null,
 
@@ -112,5 +148,30 @@ export const useFileStore = create<FileState>((set) => ({
       files: state.files.map((f) =>
         f.id === id ? { ...f, isStarred: !f.isStarred } : f
       ),
+    })),
+
+  moveToTrash: (id) =>
+    set((state) => {
+      const fileToTrash = state.files.find((f) => f.id === id);
+      if (!fileToTrash) return {};
+      return {
+        files: state.files.filter((f) => f.id !== id),
+        trashedFiles: [...state.trashedFiles, fileToTrash],
+      };
+    }),
+
+  restoreFile: (id) =>
+    set((state) => {
+      const fileToRestore = state.trashedFiles.find((f) => f.id === id);
+      if (!fileToRestore) return {};
+      return {
+        files: [...state.files, fileToRestore],
+        trashedFiles: state.trashedFiles.filter((f) => f.id !== id),
+      };
+    }),
+
+  deletePermanently: (id) =>
+    set((state) => ({
+      trashedFiles: state.trashedFiles.filter((f) => f.id !== id),
     })),
 }));
